@@ -145,6 +145,7 @@ class ModelExplainerTests(unittest.TestCase):
         payload = json.loads(req.data)
         self.assertEqual(payload["model"], "example-model")
         self.assertEqual(payload["max_tokens"], 350)
+        self.assertFalse(payload["enable_thinking"])
         self.assertIn('"hero": ["As", "Ks"]', payload["messages"][1]["content"])
         self.assertEqual(payload["messages"][1]["content"].count("问"), MAX_QUESTION_LENGTH + 1)
 

@@ -104,7 +104,7 @@ def explain_with_model(result: EquityResult, question: str = "") -> tuple[str, s
                 ],
                 "temperature": 0.2,
                 "max_tokens": 350,
-                "extra_body": {"enable_thinking": False},
+                "enable_thinking": False,
             },
             ensure_ascii=False,
         ).encode("utf-8")
