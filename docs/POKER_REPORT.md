@@ -49,7 +49,7 @@ PokerAI 面向希望学习和复盘德州扑克概率的用户。用户输入自
 - 牌型提升 Outs
 - 到河牌的牌型分布
 
-项目支持可选的本地 Ollama 模型。设置 `OLLAMA_MODEL` 后，解释环节可以调用本机模型。没有 Ollama 时使用离线解释器，项目仍然能够运行。AI 不负责生成牌面、价格或概率，所有数值都来自计算模块。
+项目支持可选的 OpenAI-compatible 模型 API。部署到 Vercel 后设置 `LLM_API_KEY`、`LLM_BASE_URL` 和 `LLM_MODEL`，解释环节会通过服务端调用外部模型。没有配置模型 API 或调用失败时使用离线解释器，项目仍然能够运行。AI 不负责生成牌面、价格或概率，所有数值都来自计算模块。
 
 ### 2.3 为什么需要这个 AI 层
 
@@ -221,7 +221,7 @@ poker_app.py              标准库网页 Demo
 pokerai/cards.py          牌面解析和牌库
 pokerai/evaluator.py      五张牌和七张牌评估
 pokerai/simulator.py      精确枚举、Monte Carlo、Outs
-pokerai/explainer.py      离线解释器和可选 Ollama 适配器
+pokerai/explainer.py      离线解释器和 OpenAI-compatible API 适配器
 data/demo_cases.json     演示案例
 tests/test_pokerai.py     自动化测试
 ```

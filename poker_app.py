@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from pokerai.cards import DeckError, parse_cards
-from pokerai.explainer import explain_with_ollama
+from pokerai.explainer import explain_with_model
 from pokerai.simulator import calculate_equity
 
 
@@ -27,7 +27,7 @@ def _card_list(cards: list) -> str:
 
 
 def _result_html(result, question: str) -> str:
-    explanation, explanation_source = explain_with_ollama(result, question)
+    explanation, explanation_source = explain_with_model(result, question)
     rows = "".join(
         f"<tr><td>{html.escape(name)}</td><td>{count:,}</td><td>{_pct(count / result.samples)}</td></tr>"
         for name, count in sorted(result.hand_distribution.items(), key=lambda item: -item[1])
@@ -102,7 +102,7 @@ button{{margin-top:18px;background:#1769aa;color:#fff;border:0;border-radius:9px
 <label for="question">想让解释器说明什么（可选）</label><input id="question" name="question" value="{html.escape(question)}" placeholder="例如：为什么这里有同花听牌？"><button type="submit">计算概率</button></form>{error}</section>
 {result_section}
 <section><h2>计算假设</h2><div class="note">当前版本使用 Texas Hold’em 和 1—8 个随机对手。对手从剩余牌中依次随机获得两张牌。多人局的 Equity 按每局英雄实际分到的底池份额计算，英雄单独获胜记 1，和 1 名对手平分记 0.5，和 2 名对手平分记 0.333。胜率不代表已知对手范围下的结果。Outs 表示下一张牌能提升牌型类别的未知牌张数，不等同于必胜牌。核心概率计算完全离线，不需要 API Key。</div></section>
-<section><h2>AI 的作用</h2><p>系统先用确定性算法计算牌型和概率，再由离线解释器生成中文说明。安装并启动 Ollama、设置 <code>OLLAMA_MODEL</code> 后，可以切换到本地模型解释，项目不会把牌局上传到外部服务。</p></section>
+<section><h2>AI 的作用</h2><p>系统先用确定性算法计算牌型和概率，再由解释器生成中文说明。部署到 Vercel 后，可以通过 <code>LLM_API_KEY</code>、<code>LLM_BASE_URL</code> 和 <code>LLM_MODEL</code> 接入 OpenAI-compatible API。没有配置这些变量或接口调用失败时，页面会自动使用离线解释器。</p></section>
 </main></body></html>"""
 
 
