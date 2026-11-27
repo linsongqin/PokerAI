@@ -1,20 +1,22 @@
 # PokerAI 德州扑克概率计算与牌局解释助手
 
-这是一个完全离线的 Texas Hold'em 概率计算 Demo。用户输入自己的两张手牌、0—5 张公共牌和对手人数，程序计算对随机对手的获胜概率、平局概率、失败概率、Equity、牌型提升 Outs 以及到河牌的牌型分布。
+这是一个 Texas Hold'em 概率计算 Demo。用户输入自己的两张手牌、0—5 张公共牌和对手人数，程序计算对随机对手的获胜概率、平局概率、失败概率、Equity、牌型提升 Outs 以及到河牌的牌型分布。
 
 核心概率算法不需要 API Key、网络连接或第三方服务。页面默认使用本地解释器生成中文说明。部署到 Vercel 后，可以通过 OpenAI-compatible API 接入外部模型，牌面和概率仍由确定性算法计算。
 
 ## 接入模型 API
 
-项目只使用 Python 标准库，不需要安装模型 SDK。在 Vercel 项目设置中添加以下环境变量：
+使用 OpenRouter 的免费模型路由演示时，在 Vercel 项目 **Settings → Environment Variables** 中为 **Production** 添加以下三个变量。保存后重新部署。
 
 ```text
-LLM_API_KEY=你的模型 API Key
-LLM_BASE_URL=https://api.deepseek.com
-LLM_MODEL=deepseek-flash
+LLM_API_KEY=你的 OpenRouter API Key
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_MODEL=openrouter/free
 ```
 
-代码会请求 `{LLM_BASE_URL}/chat/completions`。因此也可以接入 OpenRouter、Gemini 的 OpenAI-compatible 接口或其他兼容服务。API Key 只放在 Vercel 的服务端环境变量中，不写进网页和 Git 仓库。没有配置变量、接口超时或调用失败时，页面自动回退到离线解释器。
+代码会请求 `{LLM_BASE_URL}/chat/completions`。使用其他兼容服务时，将三个值一起换成对应服务的密钥、API 地址和模型名。例如 DeepSeek 的地址为 `https://api.deepseek.com`，模型可选 `deepseek-flash`。
+
+API Key 保存在服务端环境变量中。每次成功计算都会尝试向配置的服务发送计算结果和可选问题，模型输出限制为 350 tokens。变量缺失、额度耗尽或调用失败时，页面自动使用离线解释器。使用付费模型公开部署时，请在服务商侧为这把密钥设置用量或消费上限。
 
 ## 运行
 

@@ -7,6 +7,9 @@ from urllib import request
 from .simulator import EquityResult
 
 
+MAX_QUESTION_LENGTH = 500
+
+
 def _percent(value: float) -> str:
     return f"{value * 100:.2f}%"
 
@@ -54,14 +57,8 @@ def _structured_result(result: EquityResult) -> dict:
 
 def _model_prompt(result: EquityResult, question: str) -> str:
     data = json.dumps(_structured_result(result), ensure_ascii=False)
-    user_question = question.strip() or "请解释这次计算结果。"
-    return (
-        "你是德州扑克概率计算助手。只能根据给定的 JSON 解释结果，不要编造牌面或概率。"
-        "明确说明结果基于随机对手假设。多人局 Equity 按实际底池份额计算，不提供下注建议。"
-        "请使用简洁中文回答。\n"
-        f"计算数据：{data}\n"
-        f"用户问题：{user_question}"
-    )
+    user_question = question.strip()[:MAX_QUESTION_LENGTH] or "请解释这次计算结果。"
+    return f"计算数据：{data}\n用户问题：{user_question}"
 
 
 def _content_from_response(payload: dict) -> str:
@@ -69,19 +66,23 @@ def _content_from_response(payload: dict) -> str:
     if isinstance(content, str):
         return content.strip()
     if isinstance(content, list):
-        parts = [part.get("text", "") for part in content if isinstance(part, dict)]
+        parts = [
+            part["text"]
+            for part in content
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+        ]
         return "".join(parts).strip()
-    return str(content).strip()
+    return ""
 
 
 def explain_with_model(result: EquityResult, question: str = "") -> tuple[str, str]:
     """Call an OpenAI-compatible API when configured, then use the offline fallback."""
     api_key = os.getenv("LLM_API_KEY", "").strip()
+    base_url = os.getenv("LLM_BASE_URL", "").strip().rstrip("/")
     model = os.getenv("LLM_MODEL", "").strip()
-    if not api_key or not model:
+    if not all((api_key, base_url, model)):
         return offline_explanation(result), "离线解释器"
 
-    base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     try:
         body = json.dumps(
             {
@@ -89,7 +90,11 @@ def explain_with_model(result: EquityResult, question: str = "") -> tuple[str, s
                 "messages": [
                     {
                         "role": "system",
-                        "content": "你负责解释已经计算完成的德州扑克概率，不重新计算，不编造数据。",
+                        "content": (
+                            "用简洁中文解释给定的德州扑克概率数据。"
+                            "说明结果基于随机对手假设，多人局 Equity 按实际底池份额计算。"
+                            "不要重新计算或编造牌面与概率，不提供下注建议。"
+                        ),
                     },
                     {"role": "user", "content": _model_prompt(result, question)},
                 ],

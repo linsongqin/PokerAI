@@ -1,15 +1,19 @@
 from __future__ import annotations
 
+import json
+import os
 import sys
 from pathlib import Path
 import unittest
+from unittest.mock import MagicMock, patch
+from urllib.error import URLError
 from urllib.parse import parse_qs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pokerai.cards import Card, DeckError, parse_cards
 from pokerai.evaluator import best_hand, hand_name, rank_five
-from pokerai.explainer import offline_explanation
+from pokerai.explainer import MAX_QUESTION_LENGTH, explain_with_model, offline_explanation
 from pokerai.simulator import calculate_equity, calculate_outs
 from poker_app import render
 
@@ -103,6 +107,61 @@ class SimulationTests(unittest.TestCase):
         page = render(parse_qs("hero=&board=", keep_blank_values=True))
         self.assertIn("请先输入自己的两张手牌", page)
         self.assertIn('name="board" value=""', page)
+
+
+class ModelExplainerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        result = calculate_equity(
+            parse_cards("As Ks"), parse_cards("Qs Js Ts 2d 3c"), iterations=10, seed=42
+        )
+        self.result = result
+        settings = patch.dict(
+            os.environ,
+            {
+                "LLM_API_KEY": "example-key",
+                "LLM_BASE_URL": "https://example.invalid/v1/",
+                "LLM_MODEL": "example-model",
+                "LLM_TIMEOUT_SECONDS": "8",
+            },
+            clear=True,
+        )
+        settings.start()
+        self.addCleanup(settings.stop)
+
+    @patch("pokerai.explainer.request.urlopen")
+    def test_configured_api_returns_explanation(self, urlopen: MagicMock) -> None:
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps(
+            {"choices": [{"message": {"content": "模型说明"}}]}
+        ).encode("utf-8")
+        self.assertEqual(
+            explain_with_model(self.result, "问" * (MAX_QUESTION_LENGTH + 1)),
+            ("模型说明", "模型 API：example-model"),
+        )
+        req = urlopen.call_args.args[0]
+        self.assertEqual(req.full_url, "https://example.invalid/v1/chat/completions")
+        self.assertEqual(req.get_header("Authorization"), "Bearer example-key")
+        self.assertEqual(urlopen.call_args.kwargs["timeout"], 8)
+        payload = json.loads(req.data)
+        self.assertEqual(payload["model"], "example-model")
+        self.assertEqual(payload["max_tokens"], 350)
+        self.assertIn('"hero": ["As", "Ks"]', payload["messages"][1]["content"])
+        self.assertEqual(payload["messages"][1]["content"].count("问"), MAX_QUESTION_LENGTH + 1)
+
+    @patch("pokerai.explainer.request.urlopen")
+    def test_empty_response_and_network_failure_use_offline_explanation(self, urlopen: MagicMock) -> None:
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = b'{"choices":[{"message":{"content":null}}]}'
+        expected = (offline_explanation(self.result), "离线解释器（模型 API 不可用）")
+        self.assertEqual(explain_with_model(self.result), expected)
+        urlopen.side_effect = URLError("unavailable")
+        self.assertEqual(explain_with_model(self.result), expected)
+
+    @patch("pokerai.explainer.request.urlopen")
+    def test_missing_base_url_skips_network_call(self, urlopen: MagicMock) -> None:
+        del os.environ["LLM_BASE_URL"]
+        self.assertEqual(explain_with_model(self.result)[1], "离线解释器")
+        urlopen.assert_not_called()
 
 
 if __name__ == "__main__":
