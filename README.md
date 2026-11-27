@@ -11,7 +11,7 @@
 ```text
 LLM_API_KEY=你的模型 API Key
 LLM_BASE_URL=https://api.deepseek.com
-LLM_MODEL=deepseek-chat
+LLM_MODEL=deepseek-flash
 ```
 
 代码会请求 `{LLM_BASE_URL}/chat/completions`。因此也可以接入 OpenRouter、Gemini 的 OpenAI-compatible 接口或其他兼容服务。API Key 只放在 Vercel 的服务端环境变量中，不写进网页和 Git 仓库。没有配置变量、接口超时或调用失败时，页面自动回退到离线解释器。
