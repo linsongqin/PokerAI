@@ -158,8 +158,8 @@ class ModelExplainerTests(unittest.TestCase):
         self.assertEqual(explain_with_model(self.result), expected)
 
     @patch("pokerai.explainer.request.urlopen")
-    def test_missing_base_url_skips_network_call(self, urlopen: MagicMock) -> None:
-        del os.environ["LLM_BASE_URL"]
+    def test_missing_api_key_skips_network_call(self, urlopen: MagicMock) -> None:
+        del os.environ["LLM_API_KEY"]
         self.assertEqual(explain_with_model(self.result)[1], "离线解释器")
         urlopen.assert_not_called()
 

@@ -49,7 +49,7 @@ PokerAI 面向希望学习和复盘德州扑克概率的用户。用户输入自
 - 牌型提升 Outs
 - 到河牌的牌型分布
 
-项目支持可选的 OpenAI-compatible 模型 API。部署到 Vercel 后设置 `LLM_API_KEY`、`LLM_BASE_URL` 和 `LLM_MODEL`，解释环节会通过服务端调用外部模型。没有配置模型 API 或调用失败时使用离线解释器，项目仍然能够运行。AI 不负责生成牌面、价格或概率，所有数值都来自计算模块。
+项目支持可选的 Qwen OpenAI-compatible 模型 API。部署到 Vercel 后设置 `DASHSCOPE_API_KEY`，默认使用 `https://maas.qianwenaiapi.com/compatible-mode/v1` 和 `qwen3.8-flash`，解释环节会通过服务端调用外部模型，并关闭思考模式以控制输出量。也可以用 `LLM_API_KEY`、`LLM_BASE_URL` 和 `LLM_MODEL` 覆盖默认配置。没有配置模型 API 或调用失败时使用离线解释器，项目仍然能够运行。AI 不负责生成牌面、价格或概率，所有数值都来自计算模块。
 
 ### 2.3 为什么需要这个 AI 层
 

@@ -102,7 +102,7 @@ button{{margin-top:18px;background:#1769aa;color:#fff;border:0;border-radius:9px
 <label for="question">想让解释器说明什么（可选）</label><input id="question" name="question" value="{html.escape(question)}" maxlength="{MAX_QUESTION_LENGTH}" placeholder="例如：为什么这里有同花听牌？"><button type="submit">计算概率</button></form>{error}</section>
 {result_section}
 <section><h2>计算假设</h2><div class="note">当前版本使用 Texas Hold’em 和 1—8 个随机对手。对手从剩余牌中依次随机获得两张牌。多人局的 Equity 按每局英雄实际分到的底池份额计算，英雄单独获胜记 1，和 1 名对手平分记 0.5，和 2 名对手平分记 0.333。胜率不代表已知对手范围下的结果。Outs 表示下一张牌能提升牌型类别的未知牌张数，不等同于必胜牌。核心概率计算完全离线，不需要 API Key。</div></section>
-<section><h2>AI 的作用</h2><p>程序计算牌型与概率，再生成中文说明。启用模型 API 后，服务器会将牌局计算结果和你填写的问题发送给模型服务。接口不可用时，页面会使用内置解释器。</p></section>
+<section><h2>AI 的作用</h2><p>程序计算牌型与概率，再生成中文说明。启用 Qwen 模型 API 后，服务器会将牌局计算结果和你填写的问题发送给模型服务。接口不可用时，页面会使用内置解释器。</p></section>
 </main></body></html>"""
 
 

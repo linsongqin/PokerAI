@@ -6,15 +6,15 @@
 
 ## 接入模型 API
 
-使用 OpenRouter 的免费模型路由演示时，在 Vercel 项目 **Settings → Environment Variables** 中为 **Production** 添加以下三个变量。保存后重新部署。
+使用 Qwen 付费 API 时，在 Vercel 项目 **Settings → Environment Variables** 中为 **Production** 添加以下三个变量。保存后重新部署。
 
 ```text
-LLM_API_KEY=你的 OpenRouter API Key
-LLM_BASE_URL=https://openrouter.ai/api/v1
-LLM_MODEL=openrouter/free
+DASHSCOPE_API_KEY=你的 Qwen API Key
+LLM_BASE_URL=https://maas.qianwenaiapi.com/compatible-mode/v1
+LLM_MODEL=qwen3.8-flash
 ```
 
-代码会请求 `{LLM_BASE_URL}/chat/completions`。使用其他兼容服务时，将三个值一起换成对应服务的密钥、API 地址和模型名。例如 DeepSeek 的地址为 `https://api.deepseek.com`，模型可选 `deepseek-flash`。
+代码会请求 `{LLM_BASE_URL}/chat/completions`，并自动发送 `enable_thinking=false` 以控制延迟和输出量。使用其他兼容服务时，可以把 `DASHSCOPE_API_KEY` 换成 `LLM_API_KEY`，再一起替换 API 地址和模型名。
 
 API Key 保存在服务端环境变量中。每次成功计算都会尝试向配置的服务发送计算结果和可选问题，模型输出限制为 350 tokens。变量缺失、额度耗尽或调用失败时，页面自动使用离线解释器。使用付费模型公开部署时，请在服务商侧为这把密钥设置用量或消费上限。
 

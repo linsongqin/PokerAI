@@ -77,9 +77,13 @@ def _content_from_response(payload: dict) -> str:
 
 def explain_with_model(result: EquityResult, question: str = "") -> tuple[str, str]:
     """Call an OpenAI-compatible API when configured, then use the offline fallback."""
-    api_key = os.getenv("LLM_API_KEY", "").strip()
-    base_url = os.getenv("LLM_BASE_URL", "").strip().rstrip("/")
-    model = os.getenv("LLM_MODEL", "").strip()
+    api_key = (os.getenv("DASHSCOPE_API_KEY") or os.getenv("LLM_API_KEY") or "").strip()
+    base_url = (
+        os.getenv("LLM_BASE_URL")
+        or "https://maas.qianwenaiapi.com/compatible-mode/v1"
+    ).strip().rstrip("/")
+    model = os.getenv("LLM_MODEL") or "qwen3.8-flash"
+    model = model.strip()
     if not all((api_key, base_url, model)):
         return offline_explanation(result), "离线解释器"
 
@@ -100,6 +104,7 @@ def explain_with_model(result: EquityResult, question: str = "") -> tuple[str, s
                 ],
                 "temperature": 0.2,
                 "max_tokens": 350,
+                "extra_body": {"enable_thinking": False},
             },
             ensure_ascii=False,
         ).encode("utf-8")
